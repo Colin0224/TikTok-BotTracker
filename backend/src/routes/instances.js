@@ -42,4 +42,30 @@ router.post('/instance-status', async (req, res) => {
   }
 });
 
+/**
+ * POST /api/instances
+ * Tracks instance state transitions and calculates average time
+ * Body: { instanceId, state, updatedAt }
+ */
+router.post('/instances', async (req, res) => {
+  try {
+    const { instanceId, state, updatedAt } = req.body;
+
+    if (!instanceId || !state || !updatedAt) {
+      return res.status(400).json({ error: 'instanceId, state, and updatedAt are required' });
+    }
+
+    const result = await redisService.handleInstanceStateUpdate({
+      instanceId,
+      state,
+      updatedAt
+    });
+
+    res.json({ ok: true, ...result });
+  } catch (error) {
+    console.error('Error handling instance state update:', error);
+    res.status(500).json({ error: 'Failed to process instance state update' });
+  }
+});
+
 module.exports = router;
